@@ -1,0 +1,430 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/jpeg" href="{% static 'logo-travelbuddies.jpg' %}">
+  <title>Feedback | Travel Buddies</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    .font-montserrat { font-family: 'Montserrat', Arial, sans-serif; }
+    .font-pacifico { font-family: 'Pacifico', cursive; }
+    .logo-shadow { text-shadow: 0 2px 8px rgba(0,0,0,0.10); }
+    html { scroll-behavior: smooth; }
+    /* Success overlay styles */
+    #success-overlay { display: none; align-items: center; justify-content: center; }
+    #success-box { background: #e2cfa9; color: #232626; border-radius: 1rem; padding: 1.5rem; max-width: 560px; width: 100%; box-shadow: 0 8px 30px rgba(0,0,0,0.45); }
+    #success-overlay.show { display: flex; }
+    #loader-overlay {
+      position: fixed;
+      z-index: 9999;
+      inset: 0;
+      background: rgba(35,38,38,0.98);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.7s;
+    }
+    #loader-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .typewriter-cursive {
+      color: #e2cfa9;
+      font-size: 2.5rem;
+      font-family: 'Pacifico', cursive;
+      white-space: nowrap;
+      overflow: hidden;
+      border-right: .15em solid #e2cfa9;
+      letter-spacing: 0.05em;
+      animation: blink-caret 0.7s step-end infinite;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    }
+    @keyframes blink-caret {
+      from, to { border-color: transparent; }
+      50% { border-color: #e2cfa9; }
+    }
+    .header-scroll {
+      transition: background-color 0.3s ease, backdrop-filter 0.3s ease;
+    }
+    .header-scroll.scrolled {
+      background-color: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- Loader Overlay -->
+  <div id="loader-overlay">
+    <span id="typewriter-cursive" class="typewriter-cursive"></span>
+  </div>
+  <!-- Success Overlay (hidden until submit success) -->
+  <div id="success-overlay" class="fixed inset-0 z-50 bg-black/70 p-6 hidden">
+    <div id="success-box" class="mx-auto text-center">
+      <h2 class="text-2xl font-bold mb-2">Thank you, <span id="success-name">Traveler</span>!</h2>
+      <p class="mb-4">We’ve received your feedback and will use it to make future journeys even better. We’ll reach out if needed.</p>
+      <div class="flex justify-center gap-4">
+        <button id="success-close" class="bg-black text-white px-5 py-2 rounded-full font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Typewriter animation for cursive 'Travel Buddies'
+    const loaderText = 'Travel Buddies';
+    const typeElem = document.getElementById('typewriter-cursive');
+    let i = 0;
+    function typeWriter() {
+      if (i <= loaderText.length) {
+        typeElem.textContent = loaderText.slice(0, i);
+        i++;
+        setTimeout(typeWriter, 25); // Ultra-fast typing
+      } else {
+        setTimeout(() => {
+          document.getElementById('loader-overlay').classList.add('fade-out');
+        }, 700);
+      }
+    }
+    window.addEventListener('DOMContentLoaded', typeWriter);
+  </script>
+  <!-- Header -->
+  <header class="header-scroll fixed top-0 left-0 w-full z-50 bg-transparent">
+    <div class="relative max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 select-none">
+        <img src="{% static 'logo-travelbuddies.jpg' %}" alt="Travel Buddies Logo" class="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover opacity-80">
+        <span class="text-white text-lg md:text-xl font-montserrat font-extrabold tracking-wide logo-shadow">Travel Buddies</span>
+      </div>
+      <!-- Centered Nav (hidden on mobile) -->
+      <nav class="flex-1 hidden md:flex justify-center">
+        <div class="flex gap-8">
+          <a href="/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Home</a>
+          <a href="/about/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">About Us</a>
+          <a href="/tours/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Tours</a>
+          <a href="/#generate-trip" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Generate My Trip</a>
+          <a href="/contact/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Contact</a>
+          <a href="/feedback/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Feedback</a>
+        
+        </div>
+      </nav>
+      <!-- Get Directions Button (hidden on mobile) -->
+      <a href="https://maps.app.goo.gl/Qw1Qx8jSg4hPTE2k7" target="_blank" class="ml-4 bg-white/20 hover:bg-white/30 text-white font-semibold px-5 py-2 rounded-full shadow transition whitespace-nowrap border border-white/40 backdrop-blur hidden md:inline-block">Get Directions</a>
+      <a href="#footer-map" class="ml-4 bg-white/20 hover:bg-white/30 text-white font-semibold px-5 py-2 rounded-full shadow transition whitespace-nowrap border border-white/40 backdrop-blur hidden md:inline-block">Get Info</a>
+      <!-- Hamburger (mobile only) -->
+      <button id="sidebar-open" class="md:hidden text-white text-3xl ml-4 focus:outline-none" aria-label="Open menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+    <!-- Sidebar (mobile) -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
+    <aside id="sidebar" class="fixed top-0 left-0 w-full h-auto bg-black/95 backdrop-blur-md shadow-2xl z-50 transform -translate-y-full transition-transform duration-300 flex flex-col p-8 gap-8 md:hidden border-b border-[#e2cfa9]/20">
+      <div class="flex items-center justify-between">
+        <span class="text-[#e2cfa9] text-xl font-montserrat font-bold">Menu</span>
+        <button id="sidebar-close" class="text-2xl text-[#e2cfa9] hover:text-[#f5e9d6] focus:outline-none transition" aria-label="Close menu"><i class="fas fa-times"></i></button>
+      </div>
+      <nav class="flex flex-col gap-8">
+        <a href="/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Home</a>
+        <a href="/about/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">About Us</a>
+        <a href="/tours/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Tours</a>
+        <a href="/#generate-trip" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Generate My Trip</a>
+        <a href="/contact/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Contact</a>
+        <a href="/feedback/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Feedback</a>
+      </nav>
+      <a href="https://maps.app.goo.gl/Qw1Qx8jSg4hPTE2k7" target="_blank" class="mt-4 bg-[#e2cfa9] hover:bg-[#d4c19a] text-black font-semibold px-6 py-3 rounded-full shadow-lg transition text-center">Get Directions</a>
+      <a href="#footer-map" class="mt-4 bg-[#e2cfa9] hover:bg-[#d4c19a] text-black font-semibold px-6 py-3 rounded-full shadow-lg transition text-center">Get Info</a>
+    </aside>
+    <script>
+      // Sidebar open/close logic
+      const sidebarOpen = document.getElementById('sidebar-open');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebar-overlay');
+      const sidebarClose = document.getElementById('sidebar-close');
+      function openSidebar() {
+        sidebar.classList.remove('-translate-y-full');
+        sidebarOverlay.classList.remove('hidden');
+      }
+      function closeSidebar() {
+        sidebar.classList.add('-translate-y-full');
+        sidebarOverlay.classList.add('hidden');
+      }
+      sidebarOpen.addEventListener('click', openSidebar);
+      sidebarClose.addEventListener('click', closeSidebar);
+      sidebarOverlay.addEventListener('click', closeSidebar);
+      // Close sidebar on nav click (mobile UX)
+      sidebar.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', closeSidebar);
+      });
+    </script>
+  </header>
+  <!-- Hero Section -->
+  <section id="hero" class="relative flex items-center justify-center min-h-[55vh] w-full pt-24 pb-10 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80');">
+    <div class="absolute inset-0 bg-black/30"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center w-full h-full">
+      <span class="text-white text-5xl md:text-6xl font-montserrat font-bold mb-2 drop-shadow-lg uppercase tracking-widest text-center">Feedback</span>
+    </div>
+  </section>
+
+ <!-- Feedback Section -->
+<section class="w-full bg-[#232626] text-[#f5e9d6] py-24 px-4 border-t border-gray-700">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Heading -->
+    <div class="text-center mb-16">
+      <h2 class="text-4xl md:text-5xl font-extrabold font-montserrat tracking-tight text-[#e2cfa9] mb-4">
+        Share Your Experience
+      </h2>
+      <p class="text-lg md:text-xl text-[#f5e9d6]/80 max-w-2xl mx-auto">
+        Your feedback helps us improve and create unforgettable journeys for every traveler.
+      </p>
+    </div>
+
+    <!-- Feedback Form -->
+    <div class="bg-[#1b1d1c] border border-[#e2cfa9]/50 shadow-xl rounded-3xl p-10 md:p-12 max-w-3xl mx-auto backdrop-blur-md">
+      <h3 class="text-center text-2xl font-bold text-[#e2cfa9] mb-6">Leave a Review</h3>
+
+      <form id="feedbackForm" action="{% url 'buddy:submit_feedback' %}" method="POST" class="space-y-6">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Name -->
+          <div>
+            <label class="block mb-2 font-semibold text-[#e2cfa9]">Your Name *</label>
+            <input type="text" name="name" required
+              class="w-full px-4 py-3 rounded-lg bg-[#232626] border border-[#e2cfa9]/50 text-[#f5e9d6] focus:ring-2 focus:ring-[#e2cfa9]" 
+              placeholder="Enter your name">
+          </div>
+
+          <!-- Email -->
+          <div>
+            <label class="block mb-2 font-semibold text-[#e2cfa9]">Email </label>
+            <input type="email" name="email"
+              class="w-full px-4 py-3 rounded-lg bg-[#232626] border border-[#e2cfa9]/50 text-[#f5e9d6] focus:ring-2 focus:ring-[#e2cfa9]"
+              placeholder="Your email">
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div>
+          <label class="block mb-2 font-semibold text-[#e2cfa9]">Your Feedback *</label>
+          <textarea name="message" rows="4" required
+            class="w-full px-4 py-3 rounded-lg bg-[#232626] border border-[#e2cfa9]/50 text-[#f5e9d6] focus:ring-2 focus:ring-[#e2cfa9]"
+            placeholder="Share your thoughts..."></textarea>
+        </div>
+
+        <!-- Rating -->
+        <div>
+          <label class="block mb-2 font-semibold text-[#e2cfa9]">Rating *</label>
+          <div class="flex gap-2 text-3xl text-yellow-400 cursor-pointer select-none" id="ratingStars">
+            <!-- JS will replace these with interactive stars -->
+          </div>
+          <input type="hidden" name="rating" id="ratingValue" value="5">
+        </div>
+
+        <!-- Submit button -->
+        <div class="text-center pt-4">
+          <button
+            class="bg-[#e2cfa9] hover:bg-[#d4c19a] text-[#232626] font-bold px-10 py-4 rounded-full text-lg transition duration-300 hover:scale-105">
+            Submit Feedback
+          </button>
+        </div>
+      </form>
+    </div>
+
+
+    <!-- Reviews Section -->
+    <div class="mt-20">
+      <h3 class="text-center text-3xl md:text-4xl font-extrabold text-[#e2cfa9] mb-10">
+        What Travelers Say
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for fb in feedbacks %}
+        <div class="bg-[#1a1c1d] p-6 rounded-2xl border border-[#e2cfa9]/40 shadow-lg hover:shadow-2xl transition-all hover:scale-[1.02]">
+
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-[#e2cfa9] text-lg">{{ fb.name }}</h4>
+            <span class="text-yellow-400 text-xl">
+              {% for i in "12345"|slice:":fb.rating"|make_list %}⭐{% endfor %}
+            </span>
+          </div>
+
+          <p class="text-gray-300 leading-relaxed mb-4">
+            "{{ fb.message }}"
+          </p>
+
+          <p class="text-xs text-gray-500">
+            {{ fb.created_at|date:"d M Y" }}
+          </p>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JS for Interactive Star Rating -->
+<script>
+  const container = document.getElementById("ratingStars");
+  const ratingInput = document.getElementById("ratingValue");
+  let current = 5;
+  function renderStars() {
+    container.innerHTML = "";
+    for (let i = 1; i <= 5; i++) {
+      const star = document.createElement("span");
+      star.textContent = i <= current ? "★" : "☆";
+      star.className = "hover:scale-125 transition cursor-pointer";
+      star.onclick = () => { current = i; ratingInput.value = i; renderStars(); };
+      container.appendChild(star);
+    }
+  }
+  renderStars();
+</script>
+<script>
+  (function(){
+    const form = document.getElementById('feedbackForm');
+    if (!form) return;
+    const loader = document.getElementById('loader-overlay');
+    const successOverlay = document.getElementById('success-overlay');
+    const successName = document.getElementById('success-name');
+    const successClose = document.getElementById('success-close');
+
+    successClose.addEventListener('click', () => {
+      successOverlay.classList.remove('show');
+      successOverlay.classList.add('hidden');
+      document.body.style.overflow = '';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]') || form.querySelector('button');
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.classList.add('opacity-70','cursor-not-allowed'); }
+
+      const data = new URLSearchParams(new FormData(form));
+      try {
+        const resp = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          body: data
+        });
+
+        if (resp.ok) {
+          // hide original loader (if visible) and show success overlay
+          if (loader) loader.style.display = 'none';
+          const nameVal = (form.querySelector('input[name="name"]')||{value:'Traveler'}).value || 'Traveler';
+          successName.textContent = nameVal;
+          successOverlay.classList.remove('hidden');
+          successOverlay.classList.add('show');
+          document.body.style.overflow = 'hidden';
+          form.reset();
+          document.getElementById('ratingValue').value = '5';
+          // re-render stars to reset UI
+          if (typeof renderStars === 'function') renderStars();
+        } else {
+          alert('Failed to submit feedback. Please try again.');
+        }
+      } catch (err) {
+        alert('Network error. Please try again.');
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.classList.remove('opacity-70','cursor-not-allowed'); }
+      }
+    });
+  })();
+</script>
+
+   <!-- Footer -->
+  <footer class="relative w-full bg-cover bg-center text-white" style="background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80');">
+    <div class="absolute inset-0 bg-black/70"></div>
+    <div class="relative z-10 max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row md:justify-between gap-10">
+      <!-- Info/Contact Block -->
+      <div class="flex-1 flex flex-col gap-4 justify-center min-w-[220px]">
+        <div class="text-2xl font-extrabold font-montserrat mb-1">Travel Buddies</div>
+        <div class="text-sm text-white/80 mb-2">“Your journey, our passion. Creating memories, one trip at a time.”</div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-user-tie"></i> Founder: <span class="font-semibold">Dishant Khanduja</span></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-phone-alt"></i> <a href="tel:+919810391119" class="hover:underline">+91 98103 91119</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-envelope"></i> <a href="mailto:parthkh02@gmail.com" class="hover:underline">parthkh02@gmail.com</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-headset"></i> Support: <a href="mailto:Tours@travelbuddiesco.in" class="hover:underline">Tours@travelbuddiesco.in</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-clock"></i> <span>Mon-Sat: 9:00am - 7:00pm</span></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-map-marker-alt"></i> <span>RDC, Rajnagar, Ghaziabad, Uttar Pradesh, India</span></div>
+        <div class="flex gap-4 mt-2">
+          <a href="https://wa.me/919810391119?text=Hi%20Dishant%2C%20I%20am%20interested%20in%20Travel%20Buddies!" target="_blank" rel="noopener" class="flex items-center gap-2 border border-white/40 rounded-full px-4 py-2 hover:bg-white/10 transition"><i class="fab fa-whatsapp text-xl"></i> WhatsApp</a>
+          <a href="https://www.instagram.com/travelbuddies_explore/" target="_blank" rel="noopener" class="flex items-center gap-2 border border-white/40 rounded-full px-4 py-2 hover:bg-white/10 transition"><i class="fab fa-instagram text-xl"></i> Instagram</a>
+      </div>
+          </div>
+      <!-- Address/Map Block -->
+      <div class="flex-1 flex flex-col gap-4 min-w-[260px]">
+        <div class="text-lg font-bold mb-1 flex items-center gap-2"><i class="fas fa-map-marked-alt"></i> Our Office</div>
+        <div class="text-white/90 text-sm leading-relaxed mb-2">
+          RDC, Rajnagar<br>
+          Ghaziabad, Uttar Pradesh 201002<br>
+          India
+          </div>
+       <div id="footer-map" class="w-full h-48 sm:h-56 md:h-64 lg:h-80 rounded-lg overflow-hidden shadow-lg border-2 border-white/30">
+  <iframe 
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3501.350463490741!2d77.439769!3d28.6746902!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cf132fab8928d%3A0xedd85cb5fadf5279!2sTravel%20buddies!5e0!3m2!1sen!2sin!4v1732647712345!5m2!1sen!2sin" 
+    width="100%" 
+    height="100%" 
+    style="border:0; display: block;" 
+    allowfullscreen="" 
+    loading="lazy" 
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+</div>
+        </div>
+  </div>
+      <!-- Quick Links/Busy Block -->
+      <!-- <div class="flex-1 flex flex-col gap-4 min-w-[200px]">
+        <div class="text-lg font-bold mb-1 flex items-center gap-2"><i class="fas fa-link"></i> Quick Links</div>
+        <div class="flex flex-col gap-2 text-white/90 text-sm">
+          <a href="#hero" class="hover:underline flex items-center gap-2"><i class="fas fa-home"></i> Home</a>
+          <a href="/about/" class="hover:underline flex items-center gap-2"><i class="fas fa-users"></i> About Us</a>
+          <a href="#tours" class="hover:underline flex items-center gap-2"><i class="fas fa-route"></i> Tours</a>
+          <a href="/#generate-trip" class="hover:underline flex items-center gap-2"><i class="fas fa-magic"></i> Generate My Trip</a>
+          <a href="/contact/" class="hover:underline flex items-center gap-2"><i class="fas fa-comments"></i> Contact</a> -->
+                          </div>
+        <!-- <div class="mt-4 text-xs text-white/60">© 2024 Travel Buddies. All rights reserved. -->
+          <!-- <br>Made with <span class="text-red-400">❤</span> for travelers. -->
+                      </div>
+                              </div>
+    </div>
+  </footer>
+
+  <!-- Success Overlay (hidden by default) -->
+  <div id="success-overlay" class="fixed inset-0 z-50 bg-black/70 p-6 hidden">
+    <div id="success-box" class="mx-auto text-center">
+      <h2 class="text-2xl font-bold mb-2">Thank you, <span id="success-name">Traveler</span>!</h2>
+      <p class="mb-4">We’ve received your feedback and will use it to make future journeys even better. We’ll reach out if needed.</p>
+      <div class="flex justify-center gap-4">
+        <button id="success-close" class="bg-black text-white px-5 py-2 rounded-full font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Show success overlay on form submission
+    const successOverlay = document.getElementById('success-overlay');
+    const successClose = document.getElementById('success-close');
+
+    document.querySelector('form').addEventListener('submit', function(event) {
+      event.preventDefault(); // Prevent actual form submission for demo
+      // Set the user's name in the success message (if provided)
+      const userName = document.querySelector('input[name="name"]').value.trim() || "Traveler";
+      document.getElementById('success-name').textContent = userName;
+      successOverlay.classList.add('show');
+    });
+
+    successClose.addEventListener('click', function() {
+      successOverlay.classList.remove('show');
+    });
+
+    // Close success overlay when clicking outside of the box
+    window.addEventListener('click', function(event) {
+      if (event.target === successOverlay) {
+        successOverlay.classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>

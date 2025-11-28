@@ -1,0 +1,438 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Tours | Travel Buddies</title>
+  <link rel="icon" type="image/jpeg" href="{% static 'logo-travelbuddies.jpg' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Pacifico&display=swap" rel="stylesheet">
+  <!-- Swiper CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+  <style>
+    .font-montserrat { font-family: 'Montserrat', Arial, sans-serif; }
+    .font-pacifico { font-family: 'Pacifico', cursive; }
+    .logo-shadow { text-shadow: 0 2px 8px rgba(0,0,0,0.10); }
+    html { scroll-behavior: smooth; }
+    #loader-overlay {
+      position: fixed;
+      z-index: 9999;
+      inset: 0;
+      background: rgba(35,38,38,0.98);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.7s;
+    }
+    #loader-overlay.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .typewriter-cursive {
+      color: #e2cfa9;
+      font-size: 2.5rem;
+      font-family: 'Pacifico', cursive;
+      white-space: nowrap;
+      overflow: hidden;
+      border-right: .15em solid #e2cfa9;
+      letter-spacing: 0.05em;
+      animation: blink-caret 0.7s step-end infinite;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.10);
+    }
+    @keyframes blink-caret {
+      from, to { border-color: transparent; }
+      50% { border-color: #e2cfa9; }
+    }
+    /* Swiper custom colors */
+    :root {
+      --swiper-theme-color: #e2cfa9;
+    }
+    .swiper-pagination-bullet {
+      background: #e2cfa9 !important;
+      opacity: 1;
+    }
+    .swiper-pagination-bullet-active {
+      background: #e2cfa9 !important;
+    }
+    .swiper-button-next, .swiper-button-prev {
+      color: #e2cfa9 !important;
+    }
+    .header-scroll {
+      transition: background-color 0.3s ease, backdrop-filter 0.3s ease;
+    }
+    .header-scroll.scrolled {
+      background-color: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- Loader Overlay -->
+  <div id="loader-overlay">
+    <span id="typewriter-cursive" class="typewriter-cursive"></span>
+  </div>
+  <script>
+    // Typewriter animation for cursive 'Travel Buddies'
+    const loaderText = 'Travel Buddies';
+    const typeElem = document.getElementById('typewriter-cursive');
+    let i = 0;
+    function typeWriter() {
+      if (i <= loaderText.length) {
+        typeElem.textContent = loaderText.slice(0, i);
+        i++;
+        setTimeout(typeWriter, 25);
+      } else {
+        setTimeout(() => {
+          document.getElementById('loader-overlay').classList.add('fade-out');
+        }, 400);
+      }
+    }
+    window.addEventListener('DOMContentLoaded', typeWriter);
+  </script>
+  <!-- Header -->
+  <header class="fixed top-0 left-0 w-full z-50 bg-transparent">
+    <div class="relative max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-2 select-none">
+        <img src="{% static 'logo-travelbuddies.jpg' %}" alt="Travel Buddies Logo" class="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover opacity-80">
+        <span class="text-white text-lg md:text-xl font-montserrat font-extrabold tracking-wide logo-shadow">Travel Buddies</span>
+      </div>
+      <!-- Centered Nav (hidden on mobile) -->
+      <nav class="flex-1 hidden md:flex justify-center">
+        <div class="flex gap-8">
+          <a href="/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Home</a>
+          <a href="/about/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">About Us</a>
+          <a href="/tours/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Tours</a>
+          <a href="/#generate-trip" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Generate My Trip</a>
+          <a href="/contact/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Contact</a>
+          <a href="/feedback/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Feedback</a>
+        </div>
+      </nav>
+      <!-- Get Directions Button (hidden on mobile) -->
+      <a href="#footer-map" class="ml-4 bg-white/20 hover:bg-white/30 text-white font-semibold px-5 py-2 rounded-full shadow transition whitespace-nowrap border border-white/40 backdrop-blur hidden md:inline-block">Get Directions</a>
+      <!-- Hamburger (mobile only) -->
+      <button id="sidebar-open" class="md:hidden text-white text-3xl ml-4 focus:outline-none" aria-label="Open menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+    <!-- Sidebar (mobile) -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
+    <aside id="sidebar" class="fixed top-0 left-0 w-full h-auto bg-black/95 backdrop-blur-md shadow-2xl z-50 transform -translate-y-full transition-transform duration-300 flex flex-col p-8 gap-8 md:hidden border-b border-[#e2cfa9]/20">
+      <div class="flex items-center justify-between">
+        <span class="text-[#e2cfa9] text-xl font-montserrat font-bold">Menu</span>
+        <button id="sidebar-close" class="text-2xl text-[#e2cfa9] hover:text-[#f5e9d6] focus:outline-none transition" aria-label="Close menu"><i class="fas fa-times"></i></button>
+      </div>
+      <nav class="flex flex-col gap-8">
+        <a href="/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Home</a>
+        <a href="/about/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">About Us</a>
+        <a href="/tours/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Tours</a>
+        <a href="/#generate-trip" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Generate My Trip</a>
+        <a href="/#workwithus" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Work & Stories</a>
+        <a href="/contact/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Contact</a>
+        <a href="/feedback/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Feedback</a>
+      </nav>
+      <a href="#footer-map" class="mt-4 bg-[#e2cfa9] hover:bg-[#d4c19a] text-black font-semibold px-6 py-3 rounded-full shadow-lg transition text-center">Get Directions</a>
+    </aside>
+    <script>
+      // Sidebar open/close logic
+      const sidebarOpen = document.getElementById('sidebar-open');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebar-overlay');
+      const sidebarClose = document.getElementById('sidebar-close');
+      function openSidebar() {
+        sidebar.classList.remove('-translate-y-full');
+        sidebarOverlay.classList.remove('hidden');
+      }
+      function closeSidebar() {
+        sidebar.classList.add('-translate-y-full');
+        sidebarOverlay.classList.add('hidden');
+      }
+      sidebarOpen.addEventListener('click', openSidebar);
+      sidebarClose.addEventListener('click', closeSidebar);
+      sidebarOverlay.addEventListener('click', closeSidebar);
+      // Close sidebar on nav click (mobile UX)
+      sidebar.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', closeSidebar);
+      });
+    </script>
+  </header>
+  <!-- Hero Section -->
+  <section id="hero" class="relative flex items-center justify-center min-h-[60vh] w-full pt-24 pb-10 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80');">
+    <div class="absolute inset-0 bg-black/50"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center w-full h-full">
+      <span class="text-[#e2cfa9] text-5xl md:text-6xl font-montserrat font-extrabold mb-2 drop-shadow-lg uppercase tracking-widest text-center">Journeys That Inspire</span>
+      <p class="text-[#f5e9d6] text-lg md:text-2xl font-montserrat font-medium mt-4 text-center max-w-2xl">Explore our curated collection of exceptional tours, crafted for discerning travelers seeking authentic experiences and unforgettable memories.</p>
+      <a href="/contact/" class="mt-8 px-8 py-3 bg-[#e2cfa9] hover:bg-[#d4c19a] text-[#232626] font-bold rounded-full text-lg shadow-lg transition flex items-center gap-2 animate-bounce font-montserrat">
+        <i class="fas fa-paper-plane"></i> Contact Us for Custom Tours
+      </a>
+    </div>
+  </section>
+
+  <!-- Section Intro -->
+  <div class="max-w-3xl mx-auto text-center py-10">
+    <h2 class="text-3xl md:text-4xl font-extrabold font-montserrat text-[#e2cfa9] mb-2 flex items-center justify-center gap-2">Curated Tours for Every Explorer</h2>
+    <p class="text-[#f5e9d6] text-lg md:text-xl font-montserrat">From iconic destinations to hidden gems, each journey is designed to enrich, inspire, and connect you with the world in style.</p>
+  </div>
+
+  <!-- Tours Section -->
+ <section class="w-full bg-[#181a1b] text-white py-20 px-4 border-t border-gray-800">
+  <div class="max-w-7xl mx-auto">
+    {% if tours|length == 0 %}
+      <div class="text-center text-2xl text-[#e2cfa9] font-montserrat py-24 flex flex-col items-center gap-4">
+        <span class="text-6xl">🧳</span>
+        <span>No tours available at the moment. Please check back soon!</span>
+      </div>
+    {% else %}
+    <!-- Desktop Grid (hidden on mobile) -->
+    <div id="tour-grid-wrapper" class="hidden md:block">
+      <div id="tour-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
+        {% for tour in tours|slice:":15" %}
+        <div class="relative group rounded-2xl overflow-hidden shadow-2xl bg-black/60 transition-transform duration-300 hover:scale-105 hover:shadow-3xl cursor-pointer animate-fadeInUp">
+          <img src="{{ tour.image.url }}" alt="{{ tour.title }}" class="w-full h-80 object-cover object-center transition-transform duration-300 group-hover:scale-110" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+          {% if forloop.counter <= 3 %}
+          <div class="absolute top-4 left-4 bg-[#e2cfa9] text-[#232626] font-bold px-4 py-1 rounded-full shadow-lg text-xs uppercase tracking-widest font-montserrat animate-pulse">Featured</div>
+          {% endif %}
+          <div class="absolute bottom-0 left-0 w-full p-6 flex flex-col items-center z-10">
+            <h3 class="text-2xl font-bold text-[#e2cfa9] text-center drop-shadow-lg mb-2 tracking-wide uppercase font-montserrat">{{ tour.title }}</h3>
+            <p class="text-[#f5e9d6] text-base text-center mb-2 line-clamp-2 font-montserrat">{{ tour.short_description|default:'A unique experience awaits you on this tour. Discover, explore, and make memories!' }}</p>
+            <div class="flex items-center gap-4 text-[#e2cfa9] text-sm mb-4 font-montserrat">
+              <span class="flex items-center gap-1"><i class="fas fa-clock"></i> {{ tour.duration|default:'5 days' }}</span>
+              <span class="flex items-center gap-1"><i class="fas fa-map-marker-alt"></i> {{ tour.location|default:'Multiple Destinations' }}</span>
+            </div>
+            {% if tour.slug %}
+            <a href="/tours/{{ tour.slug }}/" class="px-8 py-2 border-2 border-[#e2cfa9] text-[#e2cfa9] font-bold rounded-full text-lg shadow-lg transition hover:bg-[#e2cfa9] hover:text-[#232626] flex items-center gap-2 animate-pulse font-montserrat">
+              <i class="fas fa-compass"></i> EXPLORE
+            </a>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% if tours|length > 15 %}
+      <div class="flex justify-center mt-10">
+        <button id="view-more-btn-grid" class="px-8 py-3 bg-[#e2cfa9] hover:bg-[#d4c19a] text-[#232626] font-bold rounded-full text-lg shadow-lg transition font-montserrat animate-bounce">View More</button>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Mobile Swiper (block on mobile, hidden on md+) -->
+    <div class="block md:hidden">
+      <div class="swiper mySwiper">
+        <div class="swiper-wrapper" id="tour-swiper-wrapper">
+          {% for tour in tours|slice:":15" %}
+          <div class="swiper-slide">
+            <div class="relative group rounded-2xl overflow-hidden shadow-2xl bg-black/60 transition-transform duration-300 hover:scale-105 hover:shadow-3xl cursor-pointer animate-fadeInUp">
+              <img src="{{ tour.image.url }}" alt="{{ tour.title }}" class="w-full h-80 object-cover object-center transition-transform duration-300 group-hover:scale-110" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
+              {% if forloop.counter <= 3 %}
+              <div class="absolute top-4 left-4 bg-[#e2cfa9] text-[#232626] font-bold px-4 py-1 rounded-full shadow-lg text-xs uppercase tracking-widest font-montserrat animate-pulse">Featured</div>
+              {% endif %}
+              <div class="absolute bottom-0 left-0 w-full p-6 flex flex-col items-center z-10">
+                <h3 class="text-2xl font-bold text-[#e2cfa9] text-center drop-shadow-lg mb-2 tracking-wide uppercase font-montserrat">{{ tour.title }}</h3>
+                <p class="text-[#f5e9d6] text-base text-center mb-2 line-clamp-2 font-montserrat">{{ tour.short_description|default:'A unique experience awaits you on this tour. Discover, explore, and make memories!' }}</p>
+                <div class="flex items-center gap-4 text-[#e2cfa9] text-sm mb-4 font-montserrat">
+                  <span class="flex items-center gap-1"><i class="fas fa-clock"></i> {{ tour.duration|default:'5 days' }}</span>
+                  <span class="flex items-center gap-1"><i class="fas fa-map-marker-alt"></i> {{ tour.location|default:'Multiple Destinations' }}</span>
+                </div>
+                {% if tour.slug %}
+                <a href="/tours/{{ tour.slug }}/" class="px-8 py-2 border-2 border-[#e2cfa9] text-[#e2cfa9] font-bold rounded-full text-lg shadow-lg transition hover:bg-[#e2cfa9] hover:text-[#232626] flex items-center gap-2 animate-pulse font-montserrat">
+                  <i class="fas fa-compass"></i> EXPLORE
+                </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="swiper-pagination"></div>
+      </div>
+      {% if tours|length > 15 %}
+      <div class="flex justify-center mt-10">
+        <button id="view-more-btn-swiper" class="px-8 py-3 bg-[#e2cfa9] hover:bg-[#d4c19a] text-[#232626] font-bold rounded-full text-lg shadow-lg transition font-montserrat animate-bounce">View More</button>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+<!-- Swiper Coverflow effect for mobile -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+<style>
+  .swiper-slide {
+    background: transparent;
+    width: 85vw !important;
+    max-width: 340px;
+    border-radius: 1.5rem;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 640px) {
+    .swiper-slide {
+      width: 90vw !important;
+      max-width: 98vw;
+    }
+    .swiper-pagination {
+      bottom: 8px !important;
+    }
+  }
+  .animate-fadeInUp {
+    animation: fadeInUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px);}
+    to { opacity: 1; transform: translateY(0);}
+  }
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>
+
+  <script id="tours-data" type="application/json">[{% for tour in tours %}{"image_url": "{{ tour.image.url }}", "title": "{{ tour.title|escapejs }}", "slug": "{{ tour.slug|default:''|escapejs }}"}{% if not forloop.last %},{% endif %}{% endfor %}]</script>
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script>
+    // Swiper for mobile
+    if (window.innerWidth < 768) {
+    var swiper = new Swiper('.mySwiper', {
+      effect: 'coverflow',
+      grabCursor: true,
+      centeredSlides: true,
+      slidesPerView: 'auto',
+      coverflowEffect: {
+        rotate: 30,
+        stretch: 0,
+        depth: 120,
+        modifier: 1,
+        slideShadows: true,
+      },
+      loop: true,
+      pagination: {
+        el: '.swiper-pagination',
+        clickable: true,
+      },
+      autoplay: {
+        delay: 3200,
+        disableOnInteraction: false,
+      },
+      speed: 700,
+    });
+  }
+    // View More logic for both grid and swiper
+    document.addEventListener('DOMContentLoaded', function() {
+      var allTours = JSON.parse(document.getElementById('tours-data').textContent);
+      // Grid logic
+      var grid = document.getElementById('tour-grid');
+      var btnGrid = document.getElementById('view-more-btn-grid');
+      var shownGrid = 15;
+      if (grid && btnGrid) {
+        btnGrid.addEventListener('click', function() {
+          var next = allTours.slice(shownGrid, shownGrid + 5);
+          next.forEach(function(tour) {
+            var div = document.createElement('div');
+            div.className = "relative group rounded-lg overflow-hidden shadow-lg bg-black/60 transition-transform duration-300 hover:scale-105 hover:shadow-2xl cursor-pointer";
+            div.innerHTML = `
+              <img src="${tour.image_url}" alt="${tour.title}" class="w-full h-80 object-cover object-center" loading="lazy">
+              <div class=\"absolute inset-0 bg-black/40 group-hover:bg-black/60 transition duration-300 flex flex-col items-center justify-center px-4 opacity-100 group-hover:opacity-100 translate-y-8 group-hover:translate-y-0 transition-all duration-500\">
+                <h3 class=\"text-xl md:text-2xl font-bold text-[#e2cfa9] text-center drop-shadow-lg mb-4 tracking-wide uppercase\">${tour.title}</h3>
+                ${tour.slug ? `<a href=\"/tours/${tour.slug}/\" class=\"px-6 py-2 bg-transparent border border-[#e2cfa9] text-[#e2cfa9] font-semibold rounded shadow hover:bg-[#e2cfa9] hover:text-[#232626] transition text-base text-center\">EXPLORE</a>` : ''}
+              </div>
+            `;
+            grid.appendChild(div);
+          });
+          shownGrid += 5;
+          if (shownGrid >= allTours.length) btnGrid.style.display = 'none';
+        });
+      }
+      // Swiper logic
+      var swiperWrapper = document.getElementById('tour-swiper-wrapper');
+      var btnSwiper = document.getElementById('view-more-btn-swiper');
+      var shownSwiper = 15;
+      if (swiperWrapper && btnSwiper) {
+        btnSwiper.addEventListener('click', function() {
+          var next = allTours.slice(shownSwiper, shownSwiper + 5);
+          next.forEach(function(tour) {
+            var slide = document.createElement('div');
+            slide.className = 'swiper-slide';
+            slide.innerHTML = `
+              <div class=\"relative group rounded-lg overflow-hidden shadow-lg bg-black/60 transition-transform duration-300 hover:scale-105 hover:shadow-2xl cursor-pointer\">
+                <img src=\"${tour.image_url}\" alt=\"${tour.title}\" class=\"w-full h-80 object-cover object-center\" loading=\"lazy\">
+                <div class=\"absolute inset-0 bg-black/40 group-hover:bg-black/60 transition duration-300 flex flex-col items-center justify-center px-4 opacity-100 group-hover:opacity-100 translate-y-8 group-hover:translate-y-0 transition-all duration-500\">
+                  <h3 class=\"text-xl md:text-2xl font-bold text-[#e2cfa9] text-center drop-shadow-lg mb-4 tracking-wide uppercase\">${tour.title}</h3>
+                  ${tour.slug ? `<a href=\"/tours/${tour.slug}/\" class=\"px-6 py-2 bg-transparent border border-[#e2cfa9] text-[#e2cfa9] font-semibold rounded shadow hover:bg-[#e2cfa9] hover:text-[#232626] transition text-base text-center\">EXPLORE</a>` : ''}
+                </div>
+              </div>
+            `;
+            swiperWrapper.appendChild(slide);
+          });
+          shownSwiper += 5;
+          if (shownSwiper >= allTours.length) btnSwiper.style.display = 'none';
+          if (window.swiper) window.swiper.update();
+        });
+      }
+    });
+  </script>
+
+  <!-- Footer -->
+  <footer class="relative w-full bg-cover bg-center text-white" style="background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80');">
+    <div class="absolute inset-0 bg-black/70"></div>
+    <div class="relative z-10 max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row md:justify-between gap-10">
+      <!-- Info/Contact Block -->
+      <div class="flex-1 flex flex-col gap-4 justify-center min-w-[220px]">
+        <div class="text-2xl font-extrabold font-montserrat mb-1">Travel Buddies</div>
+        <div class="text-sm text-white/80 mb-2">“Your journey, our passion. Creating memories, one trip at a time.”</div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-user-tie"></i> Founder: <span class="font-semibold">Dishant Khanduja</span></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-phone-alt"></i> <a href="tel:+919810391119" class="hover:underline">+91 98103 91119</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-envelope"></i> <a href="mailto:Dishant@travelbuddiesco.in" class="hover:underline">Dishant@travelbuddiesco.in</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-headset"></i> Support: <a href="mailto:support@travelbuddies.com" class="hover:underline">support@travelbuddies.com</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-clock"></i> <span>Mon-Sat: 9:00am - 7:00pm</span></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-map-marker-alt"></i> <span>RDC, Rajnagar, Ghaziabad, Uttar Pradesh, India</span></div>
+        <div class="flex gap-4 mt-2">
+          <a href="https://wa.me/919810391119?text=Hi%20Dishant%2C%20I%20am%20interested%20in%20Travel%20Buddies!" target="_blank" rel="noopener" class="flex items-center gap-2 border border-white/40 rounded-full px-4 py-2 hover:bg-white/10 transition"><i class="fab fa-whatsapp text-xl"></i> WhatsApp</a>
+          <a href="https://www.instagram.com/travelbuddies_explore/" target="_blank" rel="noopener" class="flex items-center gap-2 border border-white/40 rounded-full px-4 py-2 hover:bg-white/10 transition"><i class="fab fa-instagram text-xl"></i> Instagram</a>
+      </div>
+          </div>
+      <!-- Address/Map Block -->
+      <div class="flex-1 flex flex-col gap-4 min-w-[260px]">
+        <div class="text-lg font-bold mb-1 flex items-center gap-2"><i class="fas fa-map-marked-alt"></i> Our Office</div>
+        <div class="text-white/90 text-sm leading-relaxed mb-2">
+          RDC, Rajnagar<br>
+          Ghaziabad, Uttar Pradesh 201002<br>
+          India
+          </div>
+       <div id="footer-map" class="w-full h-48 sm:h-56 md:h-64 lg:h-80 rounded-lg overflow-hidden shadow-lg border-2 border-white/30">
+  <iframe 
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3501.350463490741!2d77.439769!3d28.6746902!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cf132fab8928d%3A0xedd85cb5fadf5279!2sTravel%20buddies!5e0!3m2!1sen!2sin!4v1732647712345!5m2!1sen!2sin" 
+    class="w-full h-full"
+    style="border:0;" 
+    allowfullscreen="" 
+    loading="lazy" 
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+</div>
+  </div>
+      <!-- Quick Links/Busy Block -->
+      <div class="flex-1 flex flex-col gap-4 min-w-[200px]">
+        <div class="text-lg font-bold mb-1 flex items-center gap-2"><i class="fas fa-link"></i> Quick Links</div>
+        <div class="flex flex-col gap-2 text-white/90 text-sm">
+          <a href="#hero" class="hover:underline flex items-center gap-2"><i class="fas fa-home"></i> Home</a>
+          <a href="/about/" class="hover:underline flex items-center gap-2"><i class="fas fa-users"></i> About Us</a>
+          <a href="/tours/" class="hover:underline flex items-center gap-2"><i class="fas fa-route"></i> Tours</a>
+          <a href="/#generate-trip" class="hover:underline flex items-center gap-2"><i class="fas fa-magic"></i> Generate My Trip</a>
+          <a href="/contact/" class="hover:underline flex items-center gap-2"><i class="fas fa-comments"></i> Contact</a>
+                          </div>
+        <div class="mt-4 text-xs text-white/60">© 2024 Travel Buddies. All rights reserved.
+          <!-- <br>Made with <span class="text-red-400">❤</span> for travelers. -->
+                      </div>
+                              </div>
+    </div>
+  </footer>
+  <style>
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeInUp { animation: fadeInUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) both; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</body>
+</html> 

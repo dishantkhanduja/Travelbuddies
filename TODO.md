@@ -1,0 +1,2 @@
+- [x] Add feedback view in views.py to render feedback.html
+- [x] Add URL path for feedback in buddy/urls.py

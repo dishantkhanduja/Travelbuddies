@@ -1,0 +1,1 @@
+web: gunicorn travelbuddy.wsgi:application

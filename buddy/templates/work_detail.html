@@ -1,0 +1,182 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ work.title }} | Travel Buddies</title>
+    <link rel="icon" type="image/jpeg" href="{% static 'logo-travelbuddies.jpg' %}">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+      .font-montserrat { font-family: 'Montserrat', Arial, sans-serif; }
+      .font-pacifico { font-family: 'Pacifico', cursive; }
+      .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+      html { scroll-behavior: smooth; }
+      .prose { color: #f5e9d6; }
+      .prose a { color: #e2cfa9; text-decoration: underline; }
+      .prose h2, .prose h3 { color: #e2cfa9; }
+      .header-scroll {
+        transition: background-color 0.3s ease, backdrop-filter 0.3s ease;
+      }
+      .header-scroll.scrolled {
+        background-color: rgba(0, 0, 0, 0.8);
+        backdrop-filter: blur(10px);
+      }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- Header -->
+  <header class="header-scroll fixed top-0 left-0 w-full z-50 bg-transparent">
+    <div class="relative max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
+      <div class="flex items-center gap-2 select-none">
+        <img src="{% static 'logo-travelbuddies.jpg' %}" alt="Travel Buddies Logo" class="w-10 h-10 md:w-12 md:h-12 rounded-full object-cover opacity-80">
+        <span class="text-white text-lg md:text-xl font-montserrat font-extrabold tracking-wide" style="text-shadow: 0 2px 8px rgba(0,0,0,0.10);">Travel Buddies</span>
+      </div>
+      <nav class="flex-1 hidden md:flex justify-center">
+        <div class="flex gap-8">
+          <a href="/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Home</a>
+          <a href="/about/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">About Us</a>
+          <a href="/tours/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Tours</a>
+          <a href="/#generate-trip" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Generate Your Trip</a>
+          <a href="/contact/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Contact</a>
+          <a href="/feedback/" class="uppercase text-white/90 tracking-wide text-xs font-semibold hover:text-white transition">Feedback</a>
+        </div>
+      </nav>
+      <a href="/#footer-map" class="ml-4 bg-white/20 hover:bg-white/30 text-white font-semibold px-5 py-2 rounded-full shadow transition whitespace-nowrap border border-white/40 backdrop-blur hidden md:inline-block">Get Directions</a>
+      <button id="sidebar-open" class="md:hidden text-white text-3xl ml-4 focus:outline-none" aria-label="Open menu">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-50 hidden"></div>
+    <aside id="sidebar" class="fixed top-0 left-0 w-full h-auto bg-black/95 backdrop-blur-md shadow-2xl z-50 transform -translate-y-full transition-transform duration-300 flex flex-col p-8 gap-8 md:hidden border-b border-[#e2cfa9]/20">
+      <div class="flex items-center justify-between">
+        <span class="text-[#e2cfa9] text-xl font-montserrat font-bold">Menu</span>
+        <button id="sidebar-close" class="text-2xl text-[#e2cfa9] hover:text-[#f5e9d6] focus:outline-none transition" aria-label="Close menu"><i class="fas fa-times"></i></button>
+      </div>
+      <nav class="flex flex-col gap-8">
+        <a href="/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Home</a>
+        <a href="/about/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">About Us</a>
+        <a href="/tours/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Tours</a>
+        <a href="/#generate-trip" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Generate Your Trip</a>
+        <a href="/contact/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Contact</a>
+        <a href="/feedback/" class="uppercase text-[#f5e9d6] tracking-wide text-lg font-semibold hover:text-[#e2cfa9] transition border-b border-transparent hover:border-[#e2cfa9] pb-2">Feedback</a>
+      </nav>
+      <a href="https://maps.app.goo.gl/Qw1Qx8jSg4hPTE2k7" target="_blank" class="mt-4 bg-[#e2cfa9] hover:bg-[#d4c19a] text-black font-semibold px-6 py-3 rounded-full shadow-lg transition text-center">Get Directions</a>
+      <a href="/#footer-map" class="mt-4 bg-[#e2cfa9] hover:bg-[#d4c19a] text-black font-semibold px-6 py-3 rounded-full shadow-lg transition text-center">Get Info</a>
+    </aside>
+    <script>
+      const sidebarOpen = document.getElementById('sidebar-open');
+      const sidebar = document.getElementById('sidebar');
+      const sidebarOverlay = document.getElementById('sidebar-overlay');
+      const sidebarClose = document.getElementById('sidebar-close');
+      function openSidebar() {
+        sidebar.classList.remove('-translate-y-full');
+        sidebarOverlay.classList.remove('hidden');
+      }
+      function closeSidebar() {
+        sidebar.classList.add('-translate-y-full');
+        sidebarOverlay.classList.add('hidden');
+      }
+      sidebarOpen.addEventListener('click', openSidebar);
+      sidebarClose.addEventListener('click', closeSidebar);
+      sidebarOverlay.addEventListener('click', closeSidebar);
+      sidebar.querySelectorAll('a').forEach(link => {
+        link.addEventListener('click', closeSidebar);
+      });
+    </script>
+  </header>
+  <!-- Hero Section -->
+  <section class="relative flex items-center justify-center min-h-[60vh] w-full pt-24 bg-cover bg-center" style="background-image: url('{{ work.image.url }}');">
+    <div class="absolute inset-0 bg-black/60"></div>
+    <div class="relative z-10 flex flex-col items-center justify-center w-full h-full py-16 px-4">
+      <h1 class="text-3xl md:text-5xl font-extrabold font-montserrat tracking-tight text-[#e2cfa9] mb-4 text-center drop-shadow-lg">{{ work.title }}</h1>
+      <div class="text-lg md:text-2xl text-[#f5e9d6] mb-4 text-center max-w-2xl">{{ work.short_description }}</div>
+      <a href="#main-content" class="mt-4 px-8 py-3 bg-[#e2cfa9] hover:bg-[#d4c19a] text-[#232626] font-bold rounded-full text-lg shadow-lg transition font-montserrat">Read Story</a>
+    </div>
+  </section>
+  <!-- Main Content -->
+  <main id="main-content" class="w-full bg-[#181a1b] text-[#f5e9d6] py-16 px-4 border-t border-gray-800">
+    <div class="max-w-3xl mx-auto">
+      <div class="bg-[#232626] border border-[#e2cfa9] rounded-2xl shadow-2xl p-8 md:p-12 mb-12">
+        <img src="{{ work.image.url }}" alt="{{ work.title }}" class="w-full h-64 object-cover rounded-xl shadow-lg mb-8" />
+        <div class="prose prose-lg max-w-none">
+          {{ work.description|safe }}
+        </div>
+      </div>
+      <hr class="my-10 border-[#e2cfa9]/30">
+      <h2 class="text-2xl font-bold text-[#e2cfa9] mb-6">More Stories</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        {% for w in latest_works %}
+        <a href="{% url 'buddy:work_detail' w.slug %}" class="block rounded-xl overflow-hidden shadow-lg bg-black/60 hover:scale-105 transition-transform duration-300 group">
+          <img src="{{ w.image.url }}" alt="{{ w.title }}" class="w-full h-40 object-cover" />
+          <div class="p-4">
+            <div class="font-bold text-[#e2cfa9] text-lg mb-1 group-hover:underline">{{ w.title }}</div>
+            <div class="text-[#f5e9d6] text-sm line-clamp-2">{{ w.short_description }}</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      <div class="mt-10">
+        <a href="/" class="text-[#e2cfa9] hover:underline flex items-center gap-2"><i class="fas fa-arrow-left"></i> Back to Home</a>
+      </div>
+    </div>
+  </main>
+  <!-- Footer -->
+  <footer class="relative w-full bg-cover bg-center text-white mt-20" style="background-image: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1600&q=80');">
+    <div class="absolute inset-0 bg-black/70"></div>
+    <div class="relative z-10 max-w-6xl mx-auto px-6 py-12 flex flex-col md:flex-row md:justify-between gap-10">
+      <div class="flex-1 flex flex-col gap-4 justify-center min-w-[220px]">
+        <div class="text-2xl font-extrabold font-montserrat mb-1">Travel Buddies</div>
+        <div class="text-sm text-white/80 mb-2">“Your journey, our passion. Creating memories, one trip at a time.”</div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-user-tie"></i> Founder: <span class="font-semibold">Dishant Khanduja</span></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-phone-alt"></i> <a href="tel:+919810391119" class="hover:underline">+91 98103 91119</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-envelope"></i> <a href="mailto:parthkh02@gmail.com" class="hover:underline">parthkh02@gmail.com</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-headset"></i> Support: <a href="mailto:support@travelbuddies.com" class="hover:underline">support@travelbuddies.com</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-envelope"></i> Domestic Packages: <a href="mailto:tours@travelbuddiesco.in" class="hover:underline">tours@travelbuddiesco.in</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-envelope"></i> International Packages: <a href="mailto:operations@travelbuddiesco.in" class="hover:underline">operations@travelbuddiesco.in</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-phone-alt"></i> Director: <a href="tel:+919810391119" class="hover:underline">+91 98103 91119</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-phone-alt"></i> Sales Executive: <a href="tel:+918368350723" class="hover:underline">+91 83683 50723</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-phone-alt"></i> Operations Executive: <a href="tel:+919220941119" class="hover:underline">+91 92209 41119</a></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-clock"></i> <span>Mon-Sat: 9:00am - 7:00pm</span></div>
+        <div class="flex items-center gap-2 text-white/90"><i class="fas fa-map-marker-alt"></i> <span>RDC, Rajnagar, Ghaziabad, Uttar Pradesh, India</span></div>
+        <div class="flex gap-4 mt-2">
+          <a href="https://wa.me/919810391119?text=Hi%20Dishant%2C%20I%20am%20interested%20in%20Travel%20Buddies!" target="_blank" rel="noopener" class="flex items-center gap-2 border border-white/40 rounded-full px-4 py-2 hover:bg-white/10 transition"><i class="fab fa-whatsapp text-xl"></i> WhatsApp</a>
+          <a href="https://www.instagram.com/travelbuddies_explore/" target="_blank" rel="noopener" class="flex items-center gap-2 border border-white/40 rounded-full px-4 py-2 hover:bg-white/10 transition"><i class="fab fa-instagram text-xl"></i> Instagram</a>
+        </div>
+      </div>
+      <div class="flex-1 flex flex-col gap-4 min-w-[260px]">
+        <div class="text-lg font-bold mb-1 flex items-center gap-2"><i class="fas fa-map-marked-alt"></i> Our Office</div>
+        <div class="text-white/90 text-sm leading-relaxed mb-2">
+          RDC, Rajnagar<br>
+          Ghaziabad, Uttar Pradesh 201002<br>
+          India
+        </div>
+        <div id="footer-map" class="w-full h-48 sm:h-56 md:h-64 lg:h-80 rounded-lg overflow-hidden shadow-lg border-2 border-white/30">
+  <iframe 
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3501.350463490741!2d77.439769!3d28.6746902!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cf132fab8928d%3A0xedd85cb5fadf5279!2sTravel%20buddies!5e0!3m2!1sen!2sin!4v1732647712345!5m2!1sen!2sin" 
+    class="w-full h-full"
+    style="border:0;" 
+    allowfullscreen="" 
+    loading="lazy" 
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+</div>
+      </div>
+      <div class="flex-1 flex flex-col gap-4 min-w-[200px]">
+        <div class="text-lg font-bold mb-1 flex items-center gap-2"><i class="fas fa-link"></i> Quick Links</div>
+        <div class="flex flex-col gap-2 text-white/90 text-sm">
+          <a href="/" class="hover:underline flex items-center gap-2"><i class="fas fa-home"></i> Home</a>
+          <a href="/about/" class="hover:underline flex items-center gap-2"><i class="fas fa-users"></i> About Us</a>
+          <a href="/tours/" class="hover:underline flex items-center gap-2"><i class="fas fa-route"></i> Tours</a>
+          <a href="/#generate-trip" class="hover:underline flex items-center gap-2"><i class="fas fa-magic"></i> Generate Your Trip</a>
+          <a href="/contact/" class="hover:underline flex items-center gap-2"><i class="fas fa-comments"></i> Contact</a>
+          <a href="/work/" class="hover:underline flex items-center gap-2"><i class="fas fa-book-open"></i> Work & Stories</a>
+        </div>
+        <div class="mt-4 text-xs text-white/60">© 2024 Travel Buddies. All rights reserved.</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
